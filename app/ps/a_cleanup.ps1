@@ -46,7 +46,7 @@ Step 'Cache DNS'
 if (-not $sim) { ipconfig /flushdns | Out-Null }
 if ($mode -eq 'deep' -and -not $sim) {
     Step 'Componentes antigos do WinSxS (pode demorar)'
-    DISM /Online /Cleanup-Image /StartComponentCleanup /ResetBase
+    DISM /Online /Cleanup-Image /StartComponentCleanup
 }
 $free1 = (Get-PSDrive -Name ($env:SystemDrive.TrimEnd(':'))).Free
 if ($sim) { Ok ('Simulação: cerca de ' + (Fmt-Bytes $total) + ' poderiam ser liberados.') }

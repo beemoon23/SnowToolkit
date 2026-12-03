@@ -53,8 +53,13 @@ func (a *App) guard(h http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			if o := r.Header.Get("Origin"); o != "" && o != fmt.Sprintf("http://127.0.0.1:%d", a.Port) && o != fmt.Sprintf("http://localhost:%d", a.Port) {
-				http.Error(w, "origem invalida", http.StatusForbidden)
+			// Toda operação mutável precisa declarar explicitamente a origem local.
+			// Rejeitar Origin ausente evita aceitar chamadas cross-site ambíguas.
+			origin := r.Header.Get("Origin")
+			origin127 := fmt.Sprintf("http://127.0.0.1:%d", a.Port)
+			originLocalhost := fmt.Sprintf("http://localhost:%d", a.Port)
+			if origin != origin127 && origin != originLocalhost {
+				http.Error(w, "origem ausente ou invalida", http.StatusForbidden)
 				return
 			}
 		}

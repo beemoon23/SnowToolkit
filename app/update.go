@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -29,6 +30,49 @@ var updateAPI = "https://api.github.com/repos/beemoon23/SnowToolkit/releases/tag
 const exeAsset = "SnowToolkit.exe"
 
 var buildRe = regexp.MustCompile(`build:([0-9a-f]{7,40})`)
+var digestRe = regexp.MustCompile(`^sha256:[0-9a-f]{64}package main
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+)
+
+// Atualização automática pelo GitHub (mesmo esquema do SnowDownloader e do SnowShot).
+// O GitHub Actions compila a cada commit na main e publica a release "latest"
+// (com SnowToolkit.exe e SnowToolkit-Setup.exe). O app compara o código do build.
+
+// buildID é preenchido pelo GitHub Actions na hora de compilar
+// (-X main.buildID=<sha>). Em compilação local fica "dev" e não se atualiza.
+var buildID = "dev"
+
+var updateAPI = "https://api.github.com/repos/beemoon23/SnowToolkit/releases/tags/latest"
+
+const exeAsset = "SnowToolkit.exe"
+
+)
+
+// validReleaseAssetURL limita o manifesto ao endpoint oficial de releases do GitHub.
+func validReleaseAssetURL(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && u.Scheme == "https" && strings.EqualFold(u.Hostname(), "github.com") && u.User == nil
+}
+
+// validSHA256Digest exige o formato de digest publicado pela API de releases do GitHub.
+func validSHA256Digest(digest string) bool {
+	return digestRe.MatchString(strings.ToLower(digest))
+}
+
 
 type remoteInfo struct {
 	Build  string
@@ -81,6 +125,12 @@ func fetchRemote() (remoteInfo, error) {
 	}
 	if info.Build == "" || info.URL == "" {
 		return remoteInfo{}, fmt.Errorf("a release publicada não tem o formato esperado")
+	}
+	if !validReleaseAssetURL(info.URL) {
+		return remoteInfo{}, fmt.Errorf("a release contém uma URL de download não confiável")
+	}
+	if !validSHA256Digest(info.Digest) {
+		return remoteInfo{}, fmt.Errorf("a release não publicou um SHA-256 confiável para o executável")
 	}
 	return info, nil
 }
@@ -153,7 +203,11 @@ func swapExe(r remoteInfo) (string, error) {
 			return fail("o arquivo baixado não é um programa válido")
 		}
 	}
-	if want := strings.TrimPrefix(strings.ToLower(r.Digest), "sha256:"); len(want) == 64 && want != sum {
+	if !validSHA256Digest(strings.ToLower(r.Digest)) {
+		return fail("a release não forneceu um SHA-256 válido")
+	}
+	want := strings.TrimPrefix(strings.ToLower(r.Digest), "sha256:")
+	if want != sum {
 		return fail("a verificação de integridade (SHA-256) do arquivo baixado falhou")
 	}
 

@@ -58,6 +58,7 @@ Para forçar o modo navegador (sem WebView2): `SNOW_BROWSER=1`.
 ## Avisos
 
 - Várias funções alteram o sistema. Use o modo **Simular** e o ponto de restauração primeiro.
+- A limpeza de componentes do Windows usa o DISM sem `/ResetBase`, preservando a possibilidade de desinstalar atualizações antigas.
 - A remoção de apps na aba Otimizar não tem desfazer.
 - O Autounattend por padrão não apaga o disco, mas teste sempre numa VM antes.
 
