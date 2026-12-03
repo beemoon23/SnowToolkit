@@ -328,13 +328,14 @@
     title: 'Relatórios', sub: 'Inventário da máquina e pasta de logs', icon: 'clip',
     render: function (view) {
       view.append(h('div', { class: 'rep' },
-        card(null, h('div', null, h('h3', null, 'Inventário em HTML'), h('p', null, 'Relatório visual completo: hardware, sistema, discos, rede, programas e atualizações. Salvo na Área de Trabalho.')), { cls: '' }),
-        card(null, h('div', null, h('h3', null, 'Inventário em CSV'), h('p', null, 'Lista de programas e dados em planilha, ideal para controle de patrimônio.'))),
+        card(null, h('div', null, h('h3', null, 'Inventário em HTML'), h('p', null, 'Relatório visual completo: hardware, sistema, discos, rede, programas e atualizações. Salvo na Área de Trabalho.'))),
+        card(null, h('div', null, h('h3', null, 'Inventário em CSV'), h('p', null, 'Planilha detalhada em formato normalizado: cada componente, programa e atualização em linhas próprias.'))),
         card(null, h('div', null, h('h3', null, 'Inventário completo (HTML + CSV)'), h('p', null, 'Gera os dois formatos de uma vez.'))),
+        card(null, h('div', null, h('h3', null, 'Inventário em JSON'), h('p', null, 'Exporta todos os dados estruturados para integração, automação e análise posterior.'))),
         card(null, h('div', null, h('h3', null, 'Logs do SnowToolkit'), h('p', null, 'Cada execução é registrada com a saída completa em ' + (SN.about.dataDir || '%ProgramData%\\SnowToolkit') + '\\logs.')))));
       var cs = view.querySelectorAll('.rep .card');
-      [['html'], ['csv'], ['both']].forEach(function (f, i) { cs[i].appendChild(h('div', { style: { marginTop: '12px' } }, h('button', { class: 'btn primary', onclick: function () { SN.act({ id: 'inventory', name: 'Inventário ' + f[0].toUpperCase(), params: { FORMAT: f[0] } }); } }, SN.icon('play', 14), 'Gerar'))); });
-      cs[3].appendChild(h('div', { style: { marginTop: '12px' } }, h('button', { class: 'btn', onclick: function () { SN.api.post('/api/open', { path: '@logs' }).catch(function (e) { SN.toast(e.message, 'bad'); }); } }, 'Abrir pasta de logs')));
+      [['html'], ['csv'], ['both'], ['json']].forEach(function (f, i) { cs[i].appendChild(h('div', { style: { marginTop: '12px' } }, h('button', { class: 'btn primary', onclick: function () { SN.act({ id: 'inventory', name: 'Inventário ' + f[0].toUpperCase(), params: { FORMAT: f[0] } }); } }, SN.icon('play', 14), 'Gerar'))); });
+      cs[4].appendChild(h('div', { style: { marginTop: '12px' } }, h('button', { class: 'btn', onclick: function () { SN.api.post('/api/open', { path: '@logs' }).catch(function (e) { SN.toast(e.message, 'bad'); }); } }, 'Abrir pasta de logs')));
     }
   });
 
