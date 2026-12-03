@@ -36,3 +36,27 @@ jobs:
           GOOS: windows
           GOARCH: amd64
         run: go build -trimpath -o /tmp/SnowToolkit.exe .
+
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PowerShell syntax
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem app/ps -Filter *.ps1 -File | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $failed = $true
+              Write-Error ("Syntax errors in " + $_.FullName)
+              $errors | ForEach-Object { Write-Error $_.Message }
+            }
+          }
+          if ($failed) { exit 1 }
+      - name: Validate JavaScript syntax
+        shell: pwsh
+        run: |
+          Get-ChildItem app/web -Filter *.js -File | ForEach-Object { node --check $_.FullName }

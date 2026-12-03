@@ -11,6 +11,7 @@ Caixa de ferramentas de T.I. para Windows, criada por **Guilherme Souto**, num �
 - **Mapa de espaço**: visualização em treemap do que ocupa o disco (estilo SpaceSniffer)
 - **Apps**: catálogo instalável via winget/Chocolatey
 - **Autounattend.xml**: gerador de resposta para instalação do Windows sem telas (OOBE, conta local, bypass de rede)
+- **Relatórios** em HTML, CSV detalhado e JSON para inventário e integração
 - **Reparo** (SFC/DISM), **Rede**, **Segurança** e mais, 18 páginas no total
 
 | Otimizar | Mapa de espaço |
@@ -27,6 +28,8 @@ Baixe sempre a versão mais recente (a release **latest**, atualizada a cada com
 - [`SnowToolkit.exe`](https://github.com/beemoon23/SnowToolkit/releases/latest/download/SnowToolkit.exe): versão portátil (pede administrador)
 
 Confira os hashes em `SHA256SUMS.txt`.
+
+Na aba **Relatórios**, o inventário pode ser exportado em HTML (visual), CSV normalizado (hardware, discos, rede, programas e atualizações) ou JSON estruturado para automações e integrações.
 
 ### Atualização automática
 
