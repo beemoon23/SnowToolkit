@@ -43,7 +43,7 @@ switch ($what) {
     'explorer' { Step 'Reiniciando o Explorer'; Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 1; Start-Process explorer.exe; Ok 'Explorer reiniciado.' }
     'timesync' { Step 'Sincronizando a hora'; Start-Service w32time -ErrorAction SilentlyContinue; w32tm /resync; Ok 'Concluído.' }
     'wmi' { Step 'Verificando o repositório WMI'; winmgmt /verifyrepository; Warn 'Se aparecer "inconsistente", rode: winmgmt /salvagerepository' }
-    'components' { Step 'Limpeza de componentes (WinSxS)'; DISM /Online /Cleanup-Image /StartComponentCleanup /ResetBase; Ok 'Concluído.' }
+    'components' { Step 'Limpeza de componentes (WinSxS)'; DISM /Online /Cleanup-Image /StartComponentCleanup; Ok 'Concluído. Atualizações antigas continuam desinstaláveis.' }
     'gpupdate' { Step 'Atualizando políticas de grupo'; gpupdate /force }
     default { Fail 'Operação desconhecida.' }
 }
